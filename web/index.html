@@ -25,7 +25,7 @@
 
 <section id="home" class="hero">
   <div class="hero-photo">
-    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/General_John_D._Caine.jpg?width=900" alt="Gen. Dan Caine official portrait">
+    <img id="heroPhoto" src="" alt="Gen. Dan Caine official portrait">
     <figcaption data-i18n="portraitCap"></figcaption>
   </div>
   <div class="hero-main">
@@ -113,5 +113,5 @@
 </section>
 
 <footer><p data-i18n="source"></p><p>🏛️ Dan Caine · 推广斯多葛哲学 · 致敬丹·凯恩</p></footer>
-<script src="i18n.js"></script><script src="app.js"></script>
+<script src="i18n.js"></script><script src="photos.js"></script><script>document.addEventListener("DOMContentLoaded",()=>{var e=document.getElementById("heroPhoto");if(e)e.src=window.PHOTO_DATA.p01;});</script><script src="app.js"></script>
 </body></html>

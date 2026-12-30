@@ -61,7 +61,7 @@ $$('[data-i18n-ph]').forEach(e=>e.placeholder=L[e.dataset.i18nPh]||'');
 $('#lang').value=lang;
 $('#timeline').innerHTML=L.tl.map(([y,t])=>`<div><b>${y}</b><p>${t}</p></div>`).join('');
 const q=L.qt[qi%L.qt.length];$('#quoteText').textContent='“'+q[0]+'”';$('#quoteSrc').textContent='— '+q[1];
-$('#gallery').innerHTML=PHOTOS.map(([f,cap])=>`<figure><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=700" alt="Dan Caine — ${cap}"><figcaption>${cap} · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}">Wikimedia Commons / DVIDS · Public domain</a></figcaption></figure>`).join('');
+$('#gallery').innerHTML=PHOTOS.map(([f,cap],i)=>`<figure><img loading="lazy" src="${window.PHOTO_DATA['p'+String(i+1).padStart(2,'0')]}" alt="Dan Caine — ${cap}"><figcaption>${cap} · <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f)}">Wikimedia Commons / DVIDS · Public domain</a></figcaption></figure>`).join('');
 $('#booksTitle').textContent=EXTRA[lang].books;$('#booksIntro').textContent=EXTRA[lang].booksIntro;
 $('#bookList').innerHTML=BOOKS.map(([t,a])=>`<div>📖 ${t}<br><small>${a}</small></div>`).join('');
 $('#stoicTitle').textContent=EXTRA[lang].stoic;$('#stoicIntro').textContent=EXTRA[lang].stoicIntro;
