@@ -71,7 +71,7 @@ $('#bookList').innerHTML=BOOKS.map(([t,a])=>`<div>📖 ${t}<br><small>${a}</smal
 $('#stoicTitle').textContent=EXTRA[lang].stoic;$('#stoicIntro').textContent=EXTRA[lang].stoicIntro;
 $('#stoicList').innerHTML=STOIC[lang].map(([t,a])=>`<div>“${t}”<br><small>— ${a}</small></div>`).join('');
 $('#wrapped').innerHTML=L.wrappedItems.map(t=>`<div>${t}</div>`).join('');
-renderStamps();renderWall();renderIV();renderMission();drawCard();tick()}
+renderStamps();renderWall();renderIV();renderMission();window.renderMore?.();drawCard();tick()}
 function renderWall(){const w=loadList('dc-wishes');
 $('#wishWall').innerHTML=w.map(x=>`<div class="wish"><b>${esc(x.n)}</b><p>${esc(x.m)}</p></div>`).join('')||'<p>🏛️</p>'}
 function drawCard(){const c=$('#cardCanvas'),x=c.getContext('2d'),L=I18N[lang];

@@ -12,7 +12,7 @@
   <div class="brand">🏛️ <span data-i18n="title"></span></div>
   <nav>
     <a href="#home" data-i18n="navHome"></a><a href="#story" data-i18n="navStory"></a>
-    <a href="#books" data-i18n="navBooks"></a><a href="#interviews" data-i18n="navIv"></a><a href="#card" data-i18n="navCard"></a><a href="#game" data-i18n="navGame"></a><a href="#f16" data-i18n="navF16"></a><a href="#wall" data-i18n="navWall"></a>
+    <a href="#books" data-i18n="navBooks"></a><a href="#interviews" data-i18n="navIv"></a><a href="#practice" data-ui="nav"></a><a href="#quiz" data-ui="navQuiz"></a><a href="#card" data-i18n="navCard"></a><a href="#game" data-i18n="navGame"></a><a href="#f16" data-i18n="navF16"></a><a href="#wall" data-i18n="navWall"></a>
   </nav>
   <div class="tools">
     <select id="lang" aria-label="Language">
@@ -68,6 +68,21 @@
   <h2 id="marshallTitle"></h2><div class="quote" id="marshallBody"></div>
 </section>
 
+<section id="practice">
+  <h2 data-ui="lib"></h2><div class="styles wrapbtn" id="libFilter"></div><div class="wrapped" id="libList"></div>
+  <h2 data-ui="ctl"></h2><p data-ui="ctlHint"></p>
+  <div class="row"><input id="worry" maxlength="200" data-ui-ph="worry"><button id="ctlMine" data-ui="mine"></button><button id="ctlNot" data-ui="notMine"></button></div>
+  <div class="wall" id="ctlList"></div>
+  <h2 data-ui="jr"></h2><p data-ui="local"></p>
+  <div class="controls"><label for="jrAm" data-ui="am"></label><textarea id="jrAm" rows="3"></textarea><label for="jrPm" data-ui="pm"></label><textarea id="jrPm" rows="3"></textarea><button id="jrSave" data-ui="saveBtn"></button></div>
+  <div class="wall" id="jrList"></div>
+</section>
+
+<section id="quiz">
+  <h2 data-ui="quiz"></h2><div id="quizList"></div>
+  <p class="msg" id="quizScore"></p><button id="quizReset" data-ui="again"></button>
+</section>
+
 <section id="card">
   <h2 data-i18n="cardTitle"></h2>
   <div class="card-studio">
@@ -114,5 +129,5 @@
 </section>
 
 <footer><p data-i18n="source"></p><p>🏛️ Dan Caine · 推广斯多葛哲学 · 致敬丹·凯恩</p></footer>
-<script src="i18n.js"></script><script src="photos.js"></script><script>document.addEventListener("DOMContentLoaded",()=>{var e=document.getElementById("heroPhoto");if(e)e.src=window.PHOTO_DATA.p01;});</script><script src="app.js"></script>
+<script src="i18n.js"></script><script src="photos.js"></script><script>document.addEventListener("DOMContentLoaded",()=>{var e=document.getElementById("heroPhoto");if(e)e.src=window.PHOTO_DATA.p01;});</script><script src="app.js"></script><script src="more.js"></script>
 </body></html>

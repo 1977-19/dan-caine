@@ -55,3 +55,5 @@ footer{text-align:center;color:var(--mut);padding:40px 20px}
 
 section{scroll-margin-top:110px}.wish p,.quote{overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:640px){header{gap:8px;padding-left:12px;padding-right:12px}nav{order:3;width:100%;overflow-x:auto;white-space:nowrap}.hero{min-height:0}section{padding:36px 16px}}
+.wrapbtn{flex-wrap:wrap;margin-bottom:14px}#practice .wall,#quizList .wish{margin:14px 0}
+#quizList button.right{background:#2f9e6d;color:#fff}#quizList button.wrong{background:var(--acc2);color:#fff}
