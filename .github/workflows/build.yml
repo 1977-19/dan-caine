@@ -1,0 +1,66 @@
+name: Build IPA & APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build app (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project DanCaine.xcodeproj -scheme DanCaine -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Package IPA
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/DanCaine.app Payload/
+          zip -qry DanCaine.ipa Payload && ls -la DanCaine.ipa
+      - name: Publish release
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "🏛️ Dan Caine $TAG" --notes "IPA sign and install; APK install directly." || true
+          gh release upload "$TAG" DanCaine.ipa --clobber || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "DanCaine-ipa-${{ matrix.runner }}", path: DanCaine.ipa }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.5' }
+      - name: Bundle web assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -R web/. android/app/src/main/assets/www/
+      - name: Build APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "../DanCaine-1.0.${{ github.run_number }}.apk"
+      - name: Attach APK to release
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "🏛️ Dan Caine $TAG" --notes "IPA sign; APK install." || true
+          sleep 5
+          gh release upload "$TAG" "DanCaine-1.0.${{ github.run_number }}.apk" --clobber
