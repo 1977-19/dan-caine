@@ -1,0 +1,29 @@
+name: DanCaine
+options:
+  bundleIdPrefix: com.dancaine
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+targets:
+  DanCaine:
+    type: application
+    platform: iOS
+    sources:
+      - path: DanCaine
+        excludes: [Info.plist]
+      - path: web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dancaine.app
+        PRODUCT_NAME: DanCaine
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: DanCaine/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"

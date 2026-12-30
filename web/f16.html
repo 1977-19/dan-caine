@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>F-16 Washington Patrol · 2001-09-11 · Dan Caine</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060a18;color:#e8ecff;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+.top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(6,12,30,.62);border:1px solid rgba(120,200,255,.45);border-radius:12px;padding:7px 11px;font-size:14px;backdrop-filter:blur(4px)}
+#maxim{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;width:min(92vw,680px);text-align:center;background:rgba(6,12,30,.68);border:1px solid rgba(245,197,66,.55);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.45}
+#maxim small{display:block;color:#f5c542;margin-top:4px}
+#joy{position:absolute;left:18px;bottom:18px;width:128px;height:128px;border-radius:50%;border:2px solid rgba(120,200,255,.6);background:rgba(10,20,45,.45);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:44px;top:44px;width:40px;height:40px;border-radius:50%;background:rgba(120,200,255,.85)}
+#thrWrap{position:absolute;right:20px;bottom:18px;width:54px;height:170px;border:2px solid rgba(245,197,66,.65);border-radius:16px;background:rgba(10,20,45,.45);pointer-events:auto;touch-action:none}
+#thr{position:absolute;left:5px;right:5px;bottom:5px;background:linear-gradient(#f5c542,#e63946);border-radius:11px}
+#thrLab{position:absolute;right:14px;bottom:194px;font-size:12px;color:#f5c542}
+a.back{color:#9fd8ff;text-decoration:none;pointer-events:auto}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,.55);pointer-events:auto}
+.card{max-width:min(92vw,560px);background:rgba(8,14,34,.92);border:1px solid rgba(245,197,66,.6);border-radius:18px;padding:22px;text-align:center;line-height:1.6}
+.card button{font-size:18px;padding:12px 26px;border-radius:12px;border:0;background:#f5c542;color:#141b45;font-weight:700;cursor:pointer}
+</style></head><body>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="hud">
+  <div class="top">
+    <div class="pill"><a class="back" href="index.html">← Dan Caine</a> · <span id="mission"></span></div>
+    <div class="pill" id="wp"></div>
+    <div class="pill" id="calm"></div>
+  </div>
+  <div id="maxim"></div>
+  <div id="joy"><div id="stick"></div></div>
+  <div id="thrLab">THR</div><div id="thrWrap"><div id="thr"></div></div>
+  <div id="start"><div class="card">
+    <h2 id="sTitle"></h2><p id="sBody"></p><p id="sKeys"></p>
+    <button id="go"></button>
+  </div></div>
+</div></div>
+<script>
+const T={
+zh:{mission:"华盛顿上空巡逻 · 2001-09-11",wp:"巡逻航点",calm:"镇定值",title:"✈️ 当一回丹·凯恩",body:"2001年9月11日，Dan Caine 驾驶 F-16 从安德鲁斯空军基地升空，守护华盛顿上空。今天你来飞这趟巡逻：依次穿过 6 个巡逻航点，守住天空。重要的是斯多葛——镇定、担当、行动胜于荣誉。",keys:"键盘：↑↓俯仰 · ←→横滚转弯 · W/S 油门。触屏：左摇杆操纵，右滑杆油门。",go:"升空巡逻",done:"巡逻完成。天空守住了——行动胜于荣誉。🏛️",warn:"⚠️ 高度过低，拉杆爬升！",speed:"速度",alt:"高度",hdg:"航向",thr:"油门"},
+en:{mission:"Washington Patrol · 2001-09-11",wp:"Patrol waypoint",calm:"Calm",title:"✈️ Be Dan Caine",body:"On September 11, 2001, Dan Caine scrambled an F-16 from Andrews AFB to guard the skies over Washington. Fly this patrol yourself: pass through 6 waypoints and hold the sky. What matters is Stoicism — calm, duty, actions over accolades.",keys:"Keys: ↑↓ pitch · ←→ roll/turn · W/S throttle. Touch: left stick to fly, right slider for throttle.",go:"Take off",done:"Patrol complete. The sky is held — actions, not accolades. 🏛️",warn:"⚠️ Too low — pull up!",speed:"SPD",alt:"ALT",hdg:"HDG",thr:"THR"},
+ja:{mission:"ワシントン哨戒 · 2001-09-11",wp:"哨戒ポイント",calm:"冷静さ",title:"✈️ ダン・ケインになってみよう",body:"2001年9月11日、ダン・ケインはF-16で緊急発進しワシントンの空を守った。6つの哨戒ポイントを通過して空を守ろう。大切なのはストア哲学——冷静、責任、栄誉より行動。",keys:"キー：↑↓ピッチ · ←→ロール · W/S スロットル。タッチ：左スティックと右スライダー。",go:"離陸する",done:"哨戒完了。空は守られた——栄誉ではなく行動。🏛️",warn:"⚠️ 低すぎる、引き起こせ！",speed:"速度",alt:"高度",hdg:"方位",thr:"推力"},
+es:{mission:"Patrulla sobre Washington · 2001-09-11",wp:"Punto de patrulla",calm:"Calma",title:"✈️ Sé Dan Caine",body:"El 11 de septiembre de 2001, Dan Caine despegó en un F-16 desde Andrews AFB para guardar el cielo de Washington. Vuela tú esta patrulla: pasa por 6 puntos y mantén el cielo. Lo importante es el estoicismo: calma, deber, acciones sobre honores.",keys:"Teclas: ↑↓ cabeceo · ←→ alabeo · W/S acelerador. Táctil: palanca izquierda y deslizador derecho.",go:"Despegar",done:"Patrulla completa. El cielo está guardado: acciones, no honores. 🏛️",warn:"⚠️ ¡Demasiado bajo, sube!",speed:"VEL",alt:"ALT",hdg:"RUMBO",thr:"GAS"},
+hi:{mission:"वाशिंगटन गश्त · 2001-09-11",wp:"गश्त बिंदु",calm:"शांति",title:"✈️ Dan Caine बनें",body:"11 सितंबर 2001 को Dan Caine ने F-16 उड़ाकर वाशिंगटन के आकाश की रक्षा की। यह गश्त खुद उड़ाएँ: 6 बिंदुओं से गुजरें और आकाश थामे रखें। महत्वपूर्ण है स्टोइकवाद — शांति, कर्तव्य, सम्मान से बढ़कर कार्य।",keys:"कुंजियाँ: ↑↓ पिच · ←→ रोल · W/S थ्रॉटल। टच: बायाँ स्टिक, दायाँ स्लाइडर।",go:"उड़ान भरें",done:"गश्त पूर्ण। आकाश सुरक्षित है — सम्मान नहीं, कार्य। 🏛️",warn:"⚠️ बहुत नीचे — ऊपर उठाएँ!",speed:"गति",alt:"ऊँचाई",hdg:"दिशा",thr:"थ्रॉटल"}};
+const MAXIMS=[
+["你有力量控制自己的心灵，而不是外在事件。","马可·奥勒留《沉思录》"],
+["障碍即道路。","马可·奥勒留《沉思录》"],
+["人不是被事物本身困扰，而是被对事物的看法困扰。","爱比克泰德《手册》"],
+["我们不在想象中受苦的次数，远多于在现实中。","塞涅卡《书信集》"],
+["重要的是行动，而不是荣誉。好好领导。","Dan Caine"],
+["What would Marshall do?（马歇尔会怎么做？）","Dan Caine 的自问"]];
+const lang=localStorage.getItem('dc-lang')||'zh',L=T[lang]||T.zh;
+document.documentElement.lang=lang;
+const $=s=>document.querySelector(s);
+$('#mission').textContent=L.mission;$('#sTitle').textContent=L.title;$('#sBody').textContent=L.body;$('#sKeys').textContent=L.keys;$('#go').textContent=L.go;$('#thrLab').textContent=L.thr;
+const cv=$('#cv'),x=cv.getContext('2d');
+let W,H;function resize(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener('resize',resize);resize();
+// state: heading deg, pitch -1..1, roll -1..1, throttle 0..1, speed knots, alt ft, pos x/y km
+let flying=false,hdg=320,pitch=0,roll=0,thr=.62,spd=320,alt=6500,px=0,py=0,calm=100,wpIdx=0,last=0,maximTimer=0;
+const WPS=[{n:"Andrews AFB 安德鲁斯基地",x:0,y:-14},{n:"Potomac River 波托马克河",x:-7,y:-5},{n:"Washington Monument 纪念碑",x:-3,y:1},{n:"U.S. Capitol 国会大厦",x:2,y:2},{n:"White House 白宫",x:-5,y:3},{n:"Andrews AFB 安德鲁斯基地",x:0,y:-14}];
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+// touch joystick
+let joyX=0,joyY=0;const joy=$('#joy'),stick=$('#stick');
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+joyX=dx;joyY=dy;stick.style.left=(44+dx*40)+'px';stick.style.top=(44+dy*40)+'px'}
+joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});
+joy.addEventListener('pointerup',()=>{joyX=joyY=0;stick.style.left='44px';stick.style.top='44px'});
+const thrWrap=$('#thrWrap');
+function thrMove(e){const r=thrWrap.getBoundingClientRect();thr=Math.min(1,Math.max(0,1-(e.clientY-r.top)/r.height))}
+thrWrap.addEventListener('pointerdown',e=>{thrWrap.setPointerCapture(e.pointerId);thrMove(e)});
+thrWrap.addEventListener('pointermove',e=>{if(e.buttons)thrMove(e)});
+function showMaxim(i){const m=MAXIMS[i%MAXIMS.length];$('#maxim').innerHTML='“'+m[0]+'”<small>— '+m[1]+'</small>';maximTimer=6}
+showMaxim(0);
+$('#go').onclick=()=>{$('#start').style.display='none';flying=true;last=performance.now();requestAnimationFrame(loop)};
+function loop(t){if(!flying)return;const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw();requestAnimationFrame(loop)}
+function step(dt){
+  let pIn=(keys['arrowup']?-1:0)+(keys['arrowdown']?1:0)+joyY;   // pull down = climb (stick back)
+  let rIn=(keys['arrowleft']?-1:0)+(keys['arrowright']?1:0)+joyX;
+  if(keys['w'])thr=Math.min(1,thr+dt*.5); if(keys['s'])thr=Math.max(0,thr-dt*.5);
+  pitch+=((-pIn*.55)-pitch)*Math.min(1,dt*3);       // pitch + = climb
+  roll+=((rIn*.9)-roll)*Math.min(1,dt*3);
+  hdg=(hdg+roll*38*dt+360)%360;
+  const targetSpd=140+thr*520-pitch*90;
+  spd+=(targetSpd-spd)*Math.min(1,dt*.7);
+  alt=Math.max(600,Math.min(18000,alt+pitch*spd*7.5*dt));
+  const v=spd*0.000514*60*dt; // km per frame-ish
+  px+=Math.sin(hdg*Math.PI/180)*v; py+=Math.cos(hdg*Math.PI/180)*v;
+  calm=Math.max(0,Math.min(100,calm+(Math.abs(roll)<.35&&Math.abs(pitch)<.3?dt*2.2:-dt*4)));
+  maximTimer-=dt; if(maximTimer<=0)showMaxim(Math.floor(t0()/9));
+  const wp=WPS[wpIdx];
+  if(wp&&Math.hypot(px-wp.x,py-wp.y)<2.2){wpIdx++;calm=Math.min(100,calm+12);showMaxim(wpIdx);
+    if(wpIdx>=WPS.length){$('#maxim').innerHTML=L.done;flying=false;setTimeout(()=>draw(),50)}}
+  $('#wp').textContent=L.wp+' '+Math.min(wpIdx+1,WPS.length)+'/'+WPS.length+(wp?' · '+wp.n:'');
+  $('#calm').textContent=L.calm+' '+Math.round(calm)+'%';
+  $('#thr').style.height=(thr*160)+'px';
+}
+function t0(){return performance.now()/1000}
+function draw(){
+  const d=devicePixelRatio,cx=W/2,cy=H/2;
+  // sky/ground with pitch offset + roll rotation
+  x.save();x.translate(cx,cy);x.rotate(-roll*.55);
+  const horizon=pitch*H*.45;
+  let g=x.createLinearGradient(0,-H,0,horizon);g.addColorStop(0,'#2a5aa8');g.addColorStop(1,'#bcd9f5');
+  x.fillStyle=g;x.fillRect(-W,-H,W*2,horizon+H);
+  g=x.createLinearGradient(0,horizon,0,H);g.addColorStop(0,'#7fae6d');g.addColorStop(1,'#3d6636');
+  x.fillStyle=g;x.fillRect(-W,horizon,W*2,H-horizon+H);
+  // Potomac river band + city blocks parallax by heading/pos
+  x.fillStyle='rgba(70,130,190,.85)';
+  const riverY=horizon+H*.16+((py*37)%60)*d;
+  x.beginPath();x.moveTo(-W,riverY);x.bezierCurveTo(-W*.3,riverY-40*d,W*.2,riverY+50*d,W,riverY-20*d);
+  x.lineTo(W,riverY+46*d);x.bezierCurveTo(W*.2,riverY+90*d,-W*.3,riverY,W*-1,riverY+40*d);x.fill();
+  x.fillStyle='rgba(230,230,225,.8)';
+  for(let i=0;i<46;i++){const bx=((i*173-px*900)%(W*1.6)+W*1.6)%(W*1.6)-W*.8;
+    const by=horizon+((i*97)%Math.max(60,H*.28))+14*d,bh=(10+(i%5)*7)*d;
+    x.fillRect(bx,by,16*d,bh)}
+  // Monument + Capitol silhouettes
+  x.fillStyle='#f2f2ee';
+  const mx=(-px*120)*d,my=horizon+30*d;
+  x.beginPath();x.moveTo(mx,my);x.lineTo(mx+7*d,my-150*d);x.lineTo(mx+14*d,my);x.fill();
+  const kx=(240-px*120)*d;
+  x.fillRect(kx,my-26*d,120*d,26*d);x.beginPath();x.arc(kx+60*d,my-26*d,30*d,Math.PI,0);x.fill();
+  x.restore();
+  // waypoint marker
+  const wp=WPS[wpIdx];
+  if(wp){let rel=Math.atan2(wp.x-px,wp.y-py)*180/Math.PI;let diff=((rel-hdg+540)%360)-180;
+    const dist=Math.hypot(wp.x-px,wp.y-py);
+    const mx2=cx+Math.max(-.45,Math.min(.45,diff/90))*W,my2=cy-H*.08;
+    x.strokeStyle='#f5c542';x.lineWidth=3*d;x.beginPath();x.arc(mx2,my2,34*d,0,7);x.stroke();
+    x.fillStyle='#f5c542';x.font=`bold ${15*d}px system-ui`;x.textAlign='center';
+    x.fillText(wp.n+' · '+dist.toFixed(1)+' km',mx2,my2-46*d)}
+  // HUD ladder + aircraft symbol
+  x.strokeStyle='rgba(120,255,170,.9)';x.lineWidth=2*d;x.fillStyle='rgba(120,255,170,.95)';
+  x.font=`bold ${17*d}px ui-monospace,monospace`;
+  for(let a=-30;a<=30;a+=10){if(!a)continue;const yy=cy+(pitch*H*.45)-a*4*d;
+    x.beginPath();x.moveTo(cx-90*d,yy);x.lineTo(cx-34*d,yy);x.moveTo(cx+34*d,yy);x.lineTo(cx+90*d,yy);x.stroke();
+    x.textAlign='right';x.fillText(a,cx-96*d,yy+5*d)}
+  x.beginPath();x.moveTo(cx-70*d,cy);x.lineTo(cx-18*d,cy);x.lineTo(cx,cy+12*d);x.lineTo(cx+18*d,cy);x.lineTo(cx+70*d,cy);x.stroke();
+  x.textAlign='left';x.fillText(L.speed+' '+Math.round(spd)+' kt',26*d,cy);
+  x.textAlign='right';x.fillText(L.alt+' '+Math.round(alt)+' ft',W-26*d,cy);
+  x.textAlign='center';x.fillText(L.hdg+' '+String(Math.round(hdg)).padStart(3,'0')+'°',cx,64*d);
+  x.fillText(L.thr+' '+Math.round(thr*100)+'%',cx,H-24*d);
+  if(alt<1500){x.fillStyle='#ff5a5a';x.font=`bold ${22*d}px system-ui`;x.fillText(L.warn,cx,cy-H*.22)}
+  // canopy frame
+  x.strokeStyle='rgba(20,26,44,.9)';x.lineWidth=26*d;
+  x.beginPath();x.ellipse(cx,cy+H*.18,W*.62,H*.78,0,Math.PI,0);x.stroke();
+}
+draw();
+</script></body></html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dan Caine 🏛️ 推广斯多葛哲学 · 致敬丹·凯恩</title>
+<meta name="description" content="Promoting Stoic philosophy, honoring Gen. Dan Caine — portrait, stoicism, interviews, reading list, photos, Marshall, maxim cards & F-16 patrol game. 中文/English/日本語/Español/हिन्दी">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<canvas id="confetti"></canvas>
+<header>
+  <div class="brand">🏛️ <span data-i18n="title"></span></div>
+  <nav>
+    <a href="#home" data-i18n="navHome"></a><a href="#story" data-i18n="navStory"></a>
+    <a href="#card" data-i18n="navCard"></a><a href="#game" data-i18n="navGame"></a><a href="#f16" data-i18n="navF16"></a><a href="#wall" data-i18n="navWall"></a>
+  </nav>
+  <div class="tools">
+    <select id="lang" aria-label="Language">
+      <option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option>
+      <option value="es">Español</option><option value="hi">हिन्दी</option>
+    </select>
+    <button id="themeBtn" title="Theme">🎨</button>
+    <button id="fsBtn" title="Fullscreen">⛶</button>
+  </div>
+</header>
+
+<section id="home" class="hero">
+  <div class="hero-photo">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/General_John_D._Caine.jpg?width=900" alt="Gen. Dan Caine official portrait">
+    <figcaption data-i18n="portraitCap"></figcaption>
+  </div>
+  <div class="hero-main">
+    <p class="sub" data-i18n="sub"></p>
+    <h1>Dan “Razin” Caine</h1>
+    <p class="born" data-i18n="born"></p>
+    <p class="mission" id="mission"></p>
+    <h2 data-i18n="hero"></h2>
+    <blockquote class="quote"><p id="dailyMaxim"></p><cite id="dailyMaximSrc"></cite></blockquote>
+    <div class="stats">
+      <div><b id="ageNow">–</b><span data-i18n="age"></span></div>
+      <div><b id="lifeDays">–</b><span data-i18n="lifeDays"></span></div>
+      <div><b id="toSixty">–</b><span data-i18n="sixty"></span></div>
+      <div><b>♌</b><span data-i18n="zodiac"></span></div>
+    </div>
+    <button class="big" id="celebrate">🏛️</button>
+  </div>
+</section>
+
+<section id="story">
+  <h2 data-i18n="timeline"></h2><div class="timeline" id="timeline"></div>
+  <h2 data-i18n="quotes"></h2>
+  <blockquote class="quote"><p id="quoteText"></p><cite id="quoteSrc"></cite>
+  <button id="nextQuote" data-i18n="nextQuote"></button></blockquote>
+  <h2 data-i18n="gallery"></h2>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+<section id="books">
+  <h2 id="booksTitle"></h2><p id="booksIntro"></p>
+  <div class="wrapped" id="bookList"></div>
+  <p><a href="https://dancaine.net/reading-list/" target="_blank" rel="noopener">dancaine.net/reading-list ↗</a></p>
+  <h2 id="stoicTitle"></h2><p id="stoicIntro"></p>
+  <div class="wrapped" id="stoicList"></div>
+</section>
+
+<section id="interviews">
+  <h2 id="ivTitle"></h2><div class="wrapped" id="ivList"></div>
+  <h2 id="marshallTitle"></h2><div class="quote" id="marshallBody"></div>
+</section>
+
+<section id="card">
+  <h2 data-i18n="cardTitle"></h2>
+  <div class="card-studio">
+    <div class="controls">
+      <div class="styles">
+        <button data-style="warm" data-i18n="styleWarm"></button>
+        <button data-style="fun" data-i18n="styleFun"></button>
+        <button data-style="hot" data-i18n="styleHot"></button>
+      </div>
+      <input id="cardName" data-i18n-ph="cardName">
+      <textarea id="cardMsg" rows="4" data-i18n-ph="cardMsg"></textarea>
+      <button id="genCard" data-i18n="genCard"></button>
+      <button id="download" data-i18n="download"></button>
+    </div>
+    <canvas id="cardCanvas" width="900" height="1200"></canvas>
+  </div>
+</section>
+
+<section id="game">
+  <h2 data-i18n="gameTitle"></h2>
+  <p data-i18n="blowHint"></p>
+  <div class="cake" id="cake"></div>
+  <div class="row"><button id="blow" data-i18n="blow"></button><button id="relight" data-i18n="relight"></button></div>
+  <p id="gameMsg" class="msg"></p>
+  <h3><span data-i18n="stamps"></span> <b id="stampCount">0/8</b></h3>
+  <p data-i18n="stampHint"></p>
+  <div class="stamps" id="stamps"></div>
+  <p id="coupon" class="msg"></p>
+  <h2 data-i18n="wrapped"></h2>
+  <div class="wrapped" id="wrapped"></div>
+</section>
+
+<section id="f16">
+  <h2 data-i18n="f16Title"></h2>
+  <p data-i18n="f16Intro"></p>
+  <p><a class="big" href="f16.html" data-i18n="f16Play"></a></p>
+</section>
+
+<section id="wall">
+  <h2 data-i18n="wallTitle"></h2>
+  <div class="row"><input id="wallName" data-i18n-ph="wallName"><input id="wallMsg" data-i18n-ph="wallMsg">
+  <button id="postWish" data-i18n="post"></button></div>
+  <div class="wall" id="wishWall"></div>
+</section>
+
+<footer><p data-i18n="source"></p><p>🏛️ Dan Caine · 推广斯多葛哲学 · 致敬丹·凯恩</p></footer>
+<script src="i18n.js"></script><script src="app.js"></script>
+</body></html>

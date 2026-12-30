@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+def vCode = (System.getenv("VERSION_CODE") ?: "1") as int
+def vName = System.getenv("VERSION_NAME") ?: "1.0.0"
+android {
+    namespace 'com.dancaine.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.dancaine.app"
+        minSdk 24
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Debug signing so the APK installs directly; replace with your own keystore for store release.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -1,0 +1,7 @@
+build/
+Payload/
+*.ipa
+*.apk
+android/app/build/
+android/app/src/main/assets/www/
+DanCaine.xcodeproj/
