@@ -5,7 +5,7 @@ body[data-theme=sunset]{--bg:#2b0f14;--card:#471a24;--acc:#fb923c;--acc2:#f43f5e
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#2a3570,transparent),var(--bg);color:var(--ink)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
-header{position:sticky;top:0;z-index:10;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 20px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);flex-wrap:wrap}
+header{position:sticky;top:0;z-index:10;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 20px 12px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);flex-wrap:wrap}
 .brand{font-weight:800;font-size:20px;color:var(--acc)}
 nav a{color:var(--ink);text-decoration:none;margin:0 10px;font-weight:600}nav a:hover{color:var(--acc)}
 select,button,input,textarea{font:inherit;border-radius:12px;border:1px solid #ffffff33;background:var(--card);color:var(--ink);padding:10px 14px}
@@ -52,3 +52,6 @@ figcaption{color:var(--mut);font-size:13px;margin-top:8px}
 footer{text-align:center;color:var(--mut);padding:40px 20px}
 
 .mission{font-size:19px;font-weight:800;color:var(--acc);border-left:4px solid var(--acc2);padding-left:14px;line-height:1.5}
+
+section{scroll-margin-top:110px}.wish p,.quote{overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:640px){header{gap:8px;padding-left:12px;padding-right:12px}nav{order:3;width:100%;overflow-x:auto;white-space:nowrap}.hero{min-height:0}section{padding:36px 16px}}

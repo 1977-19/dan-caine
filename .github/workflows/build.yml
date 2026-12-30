@@ -7,11 +7,7 @@ permissions:
   contents: write
 jobs:
   ios:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15-intel, macos-15, macos-latest]
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -33,9 +29,9 @@ jobs:
         run: |
           TAG="v1.0.${{ github.run_number }}"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "🏛️ Dan Caine $TAG" --notes "IPA sign and install; APK install directly." || true
-          gh release upload "$TAG" DanCaine.ipa --clobber || true
+          gh release upload "$TAG" DanCaine.ipa --clobber
       - uses: actions/upload-artifact@v4
-        with: { name: "DanCaine-ipa-${{ matrix.runner }}", path: DanCaine.ipa }
+        with: { name: DanCaine-ipa, path: DanCaine.ipa }
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40

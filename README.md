@@ -58,7 +58,7 @@ The world's top languages (English, Spanish, Hindi) + Japanese + Chinese, one-ta
 
 - **iOS**：下载 `DanCaine.ipa`（未签名），用万能签等签名工具签名安装
 - **Android**：下载 `DanCaine-*.apk` 直接安装
-- **Web**：GitHub Pages 自动部署 `web/`，浏览器直接打开；本地打开 `web/index.html` 也可
+- **Web**：浏览器直接打开 `web/index.html`
 
 ## 🛠️ 技术
 

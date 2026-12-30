@@ -1,5 +1,10 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let lang=localStorage.getItem('dc-lang')||'zh',qi=0,cardStyle='warm';
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const loadList=k=>{try{const v=JSON.parse(load(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang=load('dc-lang'),qi=0,cardStyle='warm';
+if(!I18N[lang])lang='zh';
 const BIRTH=new Date(1968,7,10);
 const PHOTOS=[
 ["General_John_D._Caine.jpg","Official portrait, 2025"],
@@ -28,7 +33,7 @@ ja:{books:"📚 彼の読書リスト",booksIntro:"dancaine.net公式リスト�
 es:{books:"📚 Su lista de lectura",booksIntro:"De dancaine.net (2022–2024): «Todos los líderes son lectores». Meditaciones se relee cada año; su ejemplar está gastado y lleno de notas.",stoic:"🏛️ Filosofía estoica",stoicIntro:"Meditaciones y The Daily Stoic anclan sus lecturas matutinas: disciplina, calma y deber estoicos sostienen su liderazgo."},
 hi:{books:"📚 उनकी पठन सूची",booksIntro:"dancaine.net से (2022–2024): «सभी नेता पाठक होते हैं।» Meditations हर साल फिर पढ़ी जाती है — उनकी प्रति फटी और नोट्स से भरी है।",stoic:"🏛️ स्टोइक दर्शन",stoicIntro:"Meditations और The Daily Stoic उनकी सुबह की पढ़ाई का आधार हैं — स्टोइक अनुशासन, शांति और कर्तव्य उनके नेतृत्व की नींव हैं।"}};
 const STOIC={
-zh:[["你有力量控制自己的心灵，而不是外在事件。认识到这一点，你就会找到力量。","马可·奥勒留《沉思录》"],["人不是被事物本身困扰，而是被对事物的看法困扰。","爱比克泰德《手册》"],["我们不在想象中受苦的次数，远多于在现实中。","塞涅卡《书信集》"],["障碍即道路。","马可·奥勒留《沉思录》（Ryan Holiday 以此为书名）"]],
+zh:[["你有力量控制自己的心灵，而不是外在事件。认识到这一点，你就会找到力量。","马可·奥勒留《沉思录》"],["人不是被事物本身困扰，而是被对事物的看法困扰。","爱比克泰德《手册》"],["我们在想象中受的苦，远多于在现实中。","塞涅卡《书信集》"],["障碍即道路。","马可·奥勒留《沉思录》（Ryan Holiday 以此为书名）"]],
 en:[["You have power over your mind — not outside events. Realize this, and you will find strength.","Marcus Aurelius, Meditations"],["Men are disturbed not by things, but by the views which they take of things.","Epictetus, Enchiridion"],["We suffer more often in imagination than in reality.","Seneca, Letters"],["The impediment to action advances action. What stands in the way becomes the way.","Marcus Aurelius, Meditations"]],
 ja:[["あなたには自分の心を支配する力がある。外の出来事ではない。それに気づけば、力を得る。","マルクス・アウレリウス『自省録』"],["人を悩ませるのは物事そのものではなく、物事に対する見方である。","エピクテトス『提要』"],["私たちは現実よりも想像の中で苦しむことが多い。","セネカ『書簡集』"],["障害こそが道である。","マルクス・アウレリウス『自省録』"]],
 es:[["Tienes poder sobre tu mente, no sobre los acontecimientos externos. Compréndelo y hallarás fuerza.","Marco Aurelio, Meditaciones"],["No nos perturban las cosas, sino la opinión que tenemos de ellas.","Epicteto, Enquiridión"],["Sufrimos más en la imaginación que en la realidad.","Séneca, Cartas"],["El obstáculo es el camino.","Marco Aurelio, Meditaciones"]],
@@ -40,14 +45,13 @@ ja:{warm:"障害こそが道。冷静に、責任を持って、栄誉より行�
 es:{warm:"El obstáculo es el camino. Calma, deber, acciones sobre honores.",fun:"Tienes poder sobre tu mente, no sobre los acontecimientos externos.",hot:"¡Saludo al ídolo! ¿Qué haría Marshall? Lead well! 🔥"},
 hi:{warm:"बाधा ही मार्ग है। शांति, कर्तव्य, सम्मान से बढ़कर कार्य।",fun:"आपके पास अपने मन पर शक्ति है — बाहरी घटनाओं पर नहीं।",hot:"आदर्श को सलाम! मार्शल क्या करते? Lead well! 🔥"}};
 const STAMP_ICONS=["🏛️","✈️","🎖️","📚","🪔","💌","⭐","🦁"];
-let stamps=new Set(JSON.parse(localStorage.getItem('dc-stamps')||'[]'));
-function stamp(i){if(!stamps.has(i)){stamps.add(i);localStorage.setItem('dc-stamps',JSON.stringify([...stamps]));renderStamps();if(stamps.size===8)confetti(220)}}
+let stamps=new Set(loadList('dc-stamps'));
+function stamp(i){if(!stamps.has(i)){stamps.add(i);save('dc-stamps',JSON.stringify([...stamps]));renderStamps();if(stamps.size===8)confetti(220)}}
 function renderStamps(){$('#stamps').innerHTML=STAMP_ICONS.map((s,i)=>`<div class="stamp ${stamps.has(i)?'got':''}">${s}</div>`).join('');
 $('#stampCount').textContent=stamps.size+'/8';$('#coupon').textContent=stamps.size===8?I18N[lang].coupon:''}
 function nextBirthday(now=new Date()){let y=now.getFullYear(),d=new Date(y,7,10);if(now>=new Date(y,7,11))d=new Date(y+1,7,10);return d}
-function tick(){const now=new Date(),t=nextBirthday(now);let ms=Math.max(0,t-now);
-const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60,L=I18N[lang];
-const dm=STOIC[lang][Math.floor(now/864e5)%STOIC[lang].length];const dEl=$('#dailyMaxim');if(dEl){dEl.textContent='“'+dm[0]+'”';$('#dailyMaximSrc').textContent='— '+dm[1]}
+function tick(){const now=new Date(),t=nextBirthday(now);const d=Math.max(0,Math.round((t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5)),L=I18N[lang];
+const dm=STOIC[lang][Math.floor((now-now.getTimezoneOffset()*6e4)/864e5)%STOIC[lang].length];const dEl=$('#dailyMaxim');if(dEl){dEl.textContent='“'+dm[0]+'”';$('#dailyMaximSrc').textContent='— '+dm[1]}
 let age=now.getFullYear()-1968-((now.getMonth()<7||(now.getMonth()===7&&now.getDate()<10))?1:0);
 $('#ageNow').textContent=age;$('#lifeDays').textContent=Math.floor((now-BIRTH)/864e5).toLocaleString();
 $('#toSixty').textContent=d.toLocaleString()+' '+L.days}
@@ -67,9 +71,9 @@ $('#bookList').innerHTML=BOOKS.map(([t,a])=>`<div>📖 ${t}<br><small>${a}</smal
 $('#stoicTitle').textContent=EXTRA[lang].stoic;$('#stoicIntro').textContent=EXTRA[lang].stoicIntro;
 $('#stoicList').innerHTML=STOIC[lang].map(([t,a])=>`<div>“${t}”<br><small>— ${a}</small></div>`).join('');
 $('#wrapped').innerHTML=L.wrappedItems.map(t=>`<div>${t}</div>`).join('');
-renderStamps();renderWall();drawCard();tick()}
-function renderWall(){const w=JSON.parse(localStorage.getItem('dc-wishes')||'[]');
-$('#wishWall').innerHTML=w.map(x=>`<div class="wish"><b>${x.n}</b><p>${x.m}</p></div>`).join('')||'<p>🏛️</p>'}
+renderStamps();renderWall();renderIV();renderMission();drawCard();tick()}
+function renderWall(){const w=loadList('dc-wishes');
+$('#wishWall').innerHTML=w.map(x=>`<div class="wish"><b>${esc(x.n)}</b><p>${esc(x.m)}</p></div>`).join('')||'<p>🏛️</p>'}
 function drawCard(){const c=$('#cardCanvas'),x=c.getContext('2d'),L=I18N[lang];
 const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#141b45');g.addColorStop(1,'#3b1050');
 x.fillStyle=g;x.fillRect(0,0,900,1200);x.strokeStyle='#f5c542';x.lineWidth=10;x.strokeRect(36,36,828,1128);
@@ -80,31 +84,46 @@ const msg=$('#cardMsg').value||WISH[lang][cardStyle];x.fillStyle='#f5f1e6';x.fon
 wrap(x,msg,450,520,720,58);
 x.font='36px sans-serif';x.fillStyle='#f5c542';x.fillText('— '+($('#cardName').value||'Fan'),450,1020);
 x.font='28px sans-serif';x.fillStyle='#b9bedd';x.fillText(L.sub,450,1090)}
-function wrap(x,text,cx,y,maxW,lh){const words=text.split(/\s+/);let line='';
-for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,cx,y);y+=lh;line=w}else line=t}
-if(line)x.fillText(line,cx,y);return y}
+// CJK has no spaces, so break it per character; keep closing punctuation off line starts
+function wrap(x,text,cx,y,maxW,lh,maxLines=8){const cjk='\\u3000-\\u30ff\\u3400-\\u9fff\\uff00-\\uffef';
+const re=new RegExp(`\\n|[${cjk}]|[^\\S\\n]+|[^\\s${cjk}]+`,'gu'),lines=[];let line='';
+for(const tok of text.match(re)||[]){
+if(tok==='\n'){lines.push(line);line='';continue}
+if(x.measureText(line+tok).width<=maxW||/^[，。！？、；：）」』”’…]$/.test(tok)){line+=tok;continue}
+if(line){lines.push(line);line=''}
+for(const ch of tok.trimStart()){if(x.measureText(line+ch).width>maxW){lines.push(line);line=''}line+=ch}}
+if(line)lines.push(line);
+if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…'}
+for(const l of lines){x.fillText(l.trim(),cx,y);y+=lh}return y}
 // events
-$('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('dc-lang',lang);stamp(3);render()};
-const THEMES=['','aurora','mint','sunset'];let ti=0;
-$('#themeBtn').onclick=()=>{ti=(ti+1)%4;document.body.dataset.theme=THEMES[ti];stamp(6)};
+$('#lang').onchange=e=>{const box=$('#cardMsg'),preset=Object.values(WISH[lang]).includes(box.value);
+lang=e.target.value;save('dc-lang',lang);if(preset)box.value=WISH[lang][cardStyle];stamp(3);render()};
+const THEMES=['','aurora','mint','sunset'];let ti=Math.max(0,THEMES.indexOf(load('dc-theme')||''));
+document.body.dataset.theme=THEMES[ti];
+$('#themeBtn').onclick=()=>{ti=(ti+1)%4;document.body.dataset.theme=THEMES[ti];save('dc-theme',THEMES[ti]);stamp(6)};
+if(!document.fullscreenEnabled||window.AndroidBridge)$('#fsBtn').hidden=true;
 $('#fsBtn').onclick=()=>document.documentElement.requestFullscreen?.();
 $('#celebrate').onclick=()=>{confetti(220);stamp(0)};
 $('#nextQuote').onclick=()=>{qi++;stamp(4);render()};
+$('.styles button[data-style=warm]').classList.add('on');
 $$('.styles button').forEach(b=>b.onclick=()=>{cardStyle=b.dataset.style;$$('.styles button').forEach(x=>x.classList.toggle('on',x===b));$('#cardMsg').value=WISH[lang][cardStyle];drawCard()});
 $('#genCard').onclick=()=>{$('#cardMsg').value=WISH[lang][cardStyle];stamp(5);drawCard()};
 $('#cardName').oninput=drawCard;$('#cardMsg').oninput=drawCard;
-$('#download').onclick=()=>{drawCard();const a=document.createElement('a');a.download='dancaine-maxim-card.png';a.href=$('#cardCanvas').toDataURL('image/png');a.click();stamp(5)};
+$('#download').onclick=()=>{drawCard();const url=$('#cardCanvas').toDataURL('image/png'),ios=window.webkit?.messageHandlers?.savePng;
+if(window.AndroidBridge)AndroidBridge.savePng(url);else if(ios)ios.postMessage(url);
+else{const a=document.createElement('a');a.download='dancaine-maxim-card.png';a.href=url;a.click()}stamp(5)};
 // candles
 let lit=0;function candles(){$('#cake').innerHTML=Array.from({length:9},(_,i)=>`<span class="candle ${i<lit?'':'out'}" data-i="${i}">${i<lit?'🪔':'🏛️'}</span>`).join('');
 $$('.candle').forEach(c=>c.onclick=()=>{if(+c.dataset.i>=lit){lit=+c.dataset.i+1;check()}})}
 function check(){candles();if(lit>=9){lit=9;$('#gameMsg').textContent=I18N[lang].allOut;confetti(260);stamp(1);stamp(7)}}
-let blowTimer;$('#blow').addEventListener('pointerdown',()=>{blowTimer=setInterval(()=>{if(lit<9){lit++;check()}},450)});
-addEventListener('pointerup',()=>clearInterval(blowTimer));
+let blowTimer;const lightOne=()=>{if(lit<9){lit++;check()}};
+$('#blow').addEventListener('pointerdown',()=>{clearInterval(blowTimer);lightOne();blowTimer=setInterval(lightOne,450)});
+$('#blow').addEventListener('click',e=>{if(e.detail===0)lightOne()});
+for(const ev of['pointerup','pointercancel','blur'])addEventListener(ev,()=>clearInterval(blowTimer));
 $('#relight').onclick=()=>{lit=0;$('#gameMsg').textContent='';candles()};
 $('#postWish').onclick=()=>{const n=$('#wallName').value.trim(),m=$('#wallMsg').value.trim();if(!m)return;
-const w=JSON.parse(localStorage.getItem('dc-wishes')||'[]');w.unshift({n:n||'Fan',m});localStorage.setItem('dc-wishes',JSON.stringify(w.slice(0,60)));
+const w=loadList('dc-wishes');w.unshift({n:n||'Fan',m});save('dc-wishes',JSON.stringify(w.slice(0,60)));
 $('#wallMsg').value='';stamp(2);renderWall();confetti(90)};
-candles();render();setInterval(tick,1000);
 // Interviews & Marshall (appended; rendered on language change via observer below)
 const IV=[
 ["2025-04-01","参议院确认听证会（全程）","https://www.youtube.com/watch?v=VIvf7hB7pis","自称「非传统提名人，处在非传统时代」；感谢前任主席 CQ Brown；谈现代化、预算、北约盟友、印太与中俄伊威胁；就 Signal 群聊泄密答问。"],
@@ -115,7 +134,7 @@ const IV=[
 ["2026-02-23","VMI 马歇尔领导力研讨会主旨演讲","https://www.vmi.edu/marshall-leadership-and-awards-seminar-returns-to-vmi/","「回家真好」；学员时代帮办马歇尔研讨会；遇难题自问 What would Marshall do?（人生中问过几百次）；马歇尔谦逊、重人、重行动不重荣耀。"],
 ["2026-09","AFA 空天部队协会主旨演讲","https://www.youtube.com/watch?v=Le6gj7FNolo","纪念9·11二十五周年；现代战场从海底到地月空间；关键是接触中适应创新；引1941年马歇尔的领导力条令谈联合领导。"],
 ["2026-11-03","海军战争学院演讲","https://usnwc.edu/News-and-Events/News/Chairman-of-the-Joint-Chiefs-of-Staff-Addresses-Students-Faculty-and-Staff-at-Naval-War-College","建议建立在关系上、关系建立在信任上；引马歇尔：「领导力基于对人的了解，人是战争的根本工具。」"],
-["2026-12-28","白宫记者会：古巴行动简报","https://www.youtube.com/watch?v=fz3wudBOL64","详述行动目标、情报与规划；称美军飞机舰艇未遭射击；关塔那摩增派防御；与古巴军方保持沟通。"]];
+["2026-12-28","海湖庄园记者会：古巴行动简报","https://www.youtube.com/watch?v=fz3wudBOL64","详述行动目标、情报与规划；称美军飞机舰艇未遭射击；关塔那摩增派防御；与古巴军方保持沟通。"]];
 const IV_HEAD={zh:"🎙️ 采访与演讲 · 原视频",en:"🎙️ Interviews & Speeches",ja:"🎙️ インタビューと講演",es:"🎙️ Entrevistas y discursos",hi:"🎙️ साक्षात्कार और भाषण"};
 const MARSHALL={
 zh:["⭐ 他的偶像：乔治·C·马歇尔将军","VMI 学员四年，Dan 宿舍窗外就是马歇尔雕像；他说自己一生几百次自问「What would Marshall do?（马歇尔会怎么做？）」。2026年2月在 VMI 马歇尔研讨会主旨演讲中他说：「我职业生涯向许多领袖学习，但乔治·马歇尔只有一个。」他书单里有《Partners in Command: Eisenhower and Marshall》。上任不久，他还送给国防部长一幅马歇尔肖像——丘吉尔称马歇尔为「胜利的组织者」。出处：VMI / DVIDS / 马歇尔基金会报道。"],
@@ -123,11 +142,11 @@ en:["⭐ His Idol: Gen. George C. Marshall","At VMI, Dan lived four years lookin
 ja:["⭐ 憧れの人：ジョージ・C・マーシャル将軍","VMI在学中4年間、寮の窓からマーシャル像を眺めた。人生で何百回も「マーシャルならどうするか」と自問したという。2026年2月のVMI講演：「学んだリーダーは多いが、ジョージ・マーシャルは一人だけだ」。出典：VMI / DVIDS / マーシャル財団。"],
 es:["⭐ Su ídolo: el general George C. Marshall","En VMI vivió cuatro años frente a la estatua de Marshall; se ha preguntado cientos de veces «¿Qué haría Marshall?». En su discurso de 2026 en VMI: «He aprendido de muchos líderes, pero solo hay un George Marshall». Fuentes: VMI / DVIDS / Fundación Marshall."],
 hi:["⭐ उनके आदर्श: जनरल George C. Marshall","VMI में चार साल उनके कमरे की खिड़की से मार्शल की मूर्ति दिखती थी; उन्होंने सैकड़ों बार खुद से पूछा, «मार्शल क्या करते?» 2026 के VMI भाषण में: «मैंने कई नेताओं से सीखा, पर जॉर्ज मार्शल एक ही हैं।» स्रोत: VMI / DVIDS / मार्शल फाउंडेशन।"]};
+const IV_EN=['Senate confirmation hearing (full)', 'Confirmation hearing: opening statement (PBS)', 'Confirmation hearing livestream (AP)', 'Pentagon briefing: strikes on Iranian nuclear sites', 'Pentagon briefing: details of the Fordow strike', 'Keynote at the VMI Marshall leadership seminar', 'AFA (Air & Space Forces Association) keynote', 'Speech at the U.S. Naval War College', 'Mar-a-Lago briefing on the Cuba strike'];
 function renderIV(){$('#ivTitle').textContent=IV_HEAD[lang];
-$('#ivList').innerHTML=IV.map(([d,t,u,s])=>`<div><small>${d}</small><br><a target="_blank" rel="noopener" href="${u}">▶ ${t}</a><p style="font-weight:400;font-size:15px">${lang==='zh'?s:s.slice(0,60)+'…'}</p></div>`).join('');
+$('#ivList').innerHTML=IV.map(([d,t,u,sum],i)=>`<div><small>${d}</small><br><a target="_blank" rel="noopener" href="${u}">▶ ${lang==='zh'?t:IV_EN[i]}</a>${lang==='zh'?`<p style="font-weight:400;font-size:15px">${sum}</p>`:''}</div>`).join('');
 $('#marshallTitle').textContent=MARSHALL[lang][0];$('#marshallBody').textContent=MARSHALL[lang][1]}
-renderIV();$('#lang').addEventListener('change',()=>setTimeout(renderIV,50));
 
 const MISSION={zh:"🏛️ 宗旨：推广斯多葛哲学 · 致敬丹·凯恩",en:"🏛️ Mission: Promoting Stoic philosophy · Honoring Dan Caine",ja:"🏛️ 宗旨：ストア哲学を広め、ダン・ケインを称える",es:"🏛️ Misión: Promover la filosofía estoica · Honrar a Dan Caine",hi:"🏛️ मिशन: स्टोइक दर्शन का प्रचार · Dan Caine का सम्मान"};
 function renderMission(){$('#mission').textContent=MISSION[lang]}
-renderMission();$('#lang').addEventListener('change',()=>setTimeout(renderMission,60));
+candles();render();setInterval(tick,1000);

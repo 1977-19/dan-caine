@@ -20,6 +20,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>2</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于把箴言卡保存到相册 / Save your maxim card to Photos</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
